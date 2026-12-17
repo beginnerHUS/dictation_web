@@ -297,7 +297,22 @@ $("#preview-youtube").addEventListener("click", () => {
     ui.youtubeUrl.focus();
     return;
   }
-  showVideoPreview(`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Video YouTube xem trước" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`);
+  if (window.location.protocol === "file:") {
+    const note = document.createElement("div");
+    note.className = "youtube-local-note";
+    const message = document.createElement("p");
+    message.textContent = "Bạn đang mở index.html trực tiếp từ máy tính. Cách này không gửi địa chỉ trang cho YouTube nên trình phát nhúng báo lỗi 153. Hãy mở ứng dụng qua localhost hoặc GitHub Pages.";
+    const link = document.createElement("a");
+    link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Mở video trên YouTube ↗";
+    note.append(message, link);
+    ui.videoPreview.replaceChildren(note);
+    ui.videoPreview.classList.remove("is-hidden");
+    return;
+  }
+  showVideoPreview(`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}" title="Video YouTube xem trước" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`);
 });
 
 ui.videoFile.addEventListener("change", () => {
